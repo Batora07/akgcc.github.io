@@ -141,21 +141,50 @@ function uri_character(imageName, source = ASSET_SOURCE.LOCAL) {
       return ASSET_SOURCE.ARKWAIFU.replace(/REPLACEME/, imageName);
   }
 }
+
+// Option pour utiliser les données locales (changez à true si vous avez téléchargé les données)
+const USE_LOCAL_DATA = true;
+
 const DATA_BASE = {};
-DATA_BASE[SERVERS.EN] = DATA_SOURCE_YOSTAR + SERVERS.EN;
-DATA_BASE[SERVERS.JP] = DATA_SOURCE_YOSTAR + SERVERS.JP;
-DATA_BASE[SERVERS.KR] = DATA_SOURCE_YOSTAR + SERVERS.KR;
-DATA_BASE[SERVERS.CN] = DATA_SOURCE + SERVERS.CN;
+const DATA_BASE_REMOTE = {};
+const DATA_BASE_LOCAL = {};
+
+// Configuration des sources distantes
+DATA_BASE_REMOTE[SERVERS.EN] = DATA_SOURCE_YOSTAR + SERVERS.EN;
+DATA_BASE_REMOTE[SERVERS.JP] = DATA_SOURCE_YOSTAR + SERVERS.JP;
+DATA_BASE_REMOTE[SERVERS.KR] = DATA_SOURCE_YOSTAR + SERVERS.KR;
+DATA_BASE_REMOTE[SERVERS.CN] = DATA_SOURCE + SERVERS.CN;
+
 if (USE_ALTERNATE_DATA_SOURCE) {
-  DATA_BASE[SERVERS.EN] =
+  DATA_BASE_REMOTE[SERVERS.EN] =
     "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/en";
-  DATA_BASE[SERVERS.JP] =
+  DATA_BASE_REMOTE[SERVERS.JP] =
     "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/jp";
-  DATA_BASE[SERVERS.KR] =
+  DATA_BASE_REMOTE[SERVERS.KR] =
     "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/kr";
-  DATA_BASE[SERVERS.CN] =
+  DATA_BASE_REMOTE[SERVERS.CN] =
     "https://raw.githubusercontent.com/ArknightsAssets/ArknightsGamedata/master/cn";
 }
+
+// Configuration des sources locales
+DATA_BASE_LOCAL[SERVERS.EN] = "/gamedata/en_US";
+DATA_BASE_LOCAL[SERVERS.JP] = "/gamedata/ja_JP";
+DATA_BASE_LOCAL[SERVERS.KR] = "/gamedata/ko_KR";
+DATA_BASE_LOCAL[SERVERS.CN] = "/gamedata/zh_CN";
+
+// Choisir la source de données
+if (USE_LOCAL_DATA) {
+  DATA_BASE[SERVERS.EN] = DATA_BASE_LOCAL[SERVERS.EN];
+  DATA_BASE[SERVERS.JP] = DATA_BASE_LOCAL[SERVERS.JP];
+  DATA_BASE[SERVERS.KR] = DATA_BASE_LOCAL[SERVERS.KR];
+  DATA_BASE[SERVERS.CN] = DATA_BASE_LOCAL[SERVERS.CN];
+} else {
+  DATA_BASE[SERVERS.EN] = DATA_BASE_REMOTE[SERVERS.EN];
+  DATA_BASE[SERVERS.JP] = DATA_BASE_REMOTE[SERVERS.JP];
+  DATA_BASE[SERVERS.KR] = DATA_BASE_REMOTE[SERVERS.KR];
+  DATA_BASE[SERVERS.CN] = DATA_BASE_REMOTE[SERVERS.CN];
+}
+
 const serverString = localStorage.getItem("server") || "en_US";
 const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 if (scrollbarWidth > 0) {

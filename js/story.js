@@ -91,15 +91,24 @@ const customStoryNames = {
 };
 const storyDiv = document.getElementById("storyDisp");
 var CURRENT_STORY;
+
+// Log de débogage pour vérifier la source des données
+console.log('=== STORY MODE - DATA SOURCE INFO ===');
+console.log('USE_LOCAL_DATA:', typeof USE_LOCAL_DATA !== 'undefined' ? USE_LOCAL_DATA : 'undefined');
+console.log('Server:', serverString);
+console.log('DATA_BASE URL:', DATA_BASE[serverString]);
+console.log('Loading from:', DATA_BASE[serverString].includes('localhost') || DATA_BASE[serverString].startsWith('/') ? '📁 LOCAL' : '🌐 REMOTE (GitHub)');
+console.log('=====================================');
+
 get_char_table(false, serverString)
     .then((js) => {
         operatorData = js;
         for (var key in operatorData) {
             charCodeMap[key.split("_")[2]] = key;
         }
-        return fetch(
-            `${DATA_BASE[serverString]}/gamedata/story/story_variables.json`,
-        );
+        const storyVarsUrl = `${DATA_BASE[serverString]}/gamedata/story/story_variables.json`;
+        console.log('📥 Loading story_variables.json from:', storyVarsUrl);
+        return fetch(storyVarsUrl);
     })
     .then((res) => fixedJson(res))
     .then((js) => {

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Données Locales</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        h1 { color: #4CAF50; }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.success { background: #4CAF50; color: #fff; }
+        .status.error { background: #f44336; color: #fff; }
+        .status.warning { background: #ff9800; color: #fff; }
+        .data-source {
+            font-family: monospace;
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .info { color: #2196F3; }
+        pre {
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover { background: #45a049; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Test des Sources de Données</h1>
+    
+    <div class="test-section">
+        <h2>Configuration Actuelle</h2>
+        <div id="config-info"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Tests de Chargement</h2>
+        <button onclick="testAllSources()">🧪 Tester Toutes les Sources</button>
+        <button onclick="testLocalOnly()">📁 Tester Local Uniquement</button>
+        <button onclick="testRemoteOnly()">🌐 Tester Remote Uniquement</button>
+        <div id="results"></div>
+    </div>
+
+    <script src="/js/util.js"></script>
+    <script>
+        // Afficher la configuration
+        const configDiv = document.getElementById('config-info');
+        configDiv.innerHTML = `
+            <div class="data-source">
+                <strong>USE_LOCAL_DATA:</strong> <span class="status ${USE_LOCAL_DATA ? 'success' : 'error'}">${USE_LOCAL_DATA}</span>
+            </div>
+            <div class="data-source">
+                <strong>USE_ALTERNATE_DATA_SOURCE:</strong> <span class="status ${USE_ALTERNATE_DATA_SOURCE ? 'success' : 'warning'}">${USE_ALTERNATE_DATA_SOURCE}</span>
+            </div>
+            <div class="data-source">
+                <strong>Server:</strong> ${serverString}
+            </div>
+            <div class="data-source">
+                <strong>DATA_BASE actuel:</strong> ${DATA_BASE[serverString]}
+            </div>
+            <div class="data-source">
+                <strong>DATA_BASE_LOCAL:</strong> ${DATA_BASE_LOCAL[serverString]}
+            </div>
+            <div class="data-source">
+                <strong>DATA_BASE_REMOTE:</strong> ${DATA_BASE_REMOTE[serverString]}
+            </div>
+        `;
+
+        // Fichiers de test
+        const testFiles = [
+            'gamedata/excel/story_table.json',
+            'gamedata/excel/character_table.json',
+            'gamedata/story/story_variables.json'
+        ];
+
+        async function testSource(baseUrl, label) {
+            const results = [];
+            const startTime = Date.now();
+            
+            for (const file of testFiles) {
+                const url = `${baseUrl}/${file}`;
+                try {
+                    const response = await fetch(url);
+                    const isSuccess = response.ok;
+                    const size = response.headers.get('content-length');
+                    
+                    results.push({
+                        file,
+                        url,
+                        success: isSuccess,
+                        status: response.status,
+                        size: size ? (parseInt(size) / 1024).toFixed(2) + ' KB' : 'unknown'
+                    });
+                } catch (error) {
+                    results.push({
+                        file,
+                        url,
+                        success: false,
+                        error: error.message
+                    });
+                }
+            }
+            
+            const duration = Date.now() - startTime;
+            return { label, results, duration };
+        }
+
+        async function testAllSources() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="info">⏳ Tests en cours...</p>';
+            
+            const tests = await Promise.all([
+                testSource(DATA_BASE_LOCAL[serverString], '📁 Local'),
+                testSource(DATA_BASE_REMOTE[serverString], '🌐 Remote')
+            ]);
+            
+            let html = '<h3>Résultats des Tests</h3>';
+            
+            tests.forEach(test => {
+                const successCount = test.results.filter(r => r.success).length;
+                const totalCount = test.results.length;
+                const allSuccess = successCount === totalCount;
+                
+                html += `
+                    <div class="test-section">
+                        <h3>${test.label} <span class="status ${allSuccess ? 'success' : 'error'}">${successCount}/${totalCount} réussis</span></h3>
+                        <p><strong>Durée:</strong> ${test.duration}ms</p>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <tr style="background:#000;">
+                                <th style="padding:10px; text-align:left;">Fichier</th>
+                                <th style="padding:10px; text-align:left;">Statut</th>
+                                <th style="padding:10px; text-align:left;">Taille</th>
+                            </tr>
+                `;
+                
+                test.results.forEach(result => {
+                    html += `
+                        <tr style="border-bottom: 1px solid #444;">
+                            <td style="padding:10px; font-family:monospace; font-size:12px;">${result.file}</td>
+                            <td style="padding:10px;">
+                                <span class="status ${result.success ? 'success' : 'error'}">
+                                    ${result.success ? '✓ ' + result.status : '✗ ' + (result.error || result.status)}
+                                </span>
+                            </td>
+                            <td style="padding:10px;">${result.size || '-'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</table></div>';
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        async function testLocalOnly() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="info">⏳ Test des sources locales...</p>';
+            
+            const test = await testSource(DATA_BASE_LOCAL[serverString], '📁 Local');
+            displaySingleTest(test);
+        }
+
+        async function testRemoteOnly() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<p class="info">⏳ Test des sources distantes...</p>';
+            
+            const test = await testSource(DATA_BASE_REMOTE[serverString], '🌐 Remote');
+            displaySingleTest(test);
+        }
+
+        function displaySingleTest(test) {
+            const resultsDiv = document.getElementById('results');
+            const successCount = test.results.filter(r => r.success).length;
+            const totalCount = test.results.length;
+            const allSuccess = successCount === totalCount;
+            
+            let html = `
+                <div class="test-section">
+                    <h3>${test.label} <span class="status ${allSuccess ? 'success' : 'error'}">${successCount}/${totalCount} réussis</span></h3>
+                    <p><strong>Durée:</strong> ${test.duration}ms</p>
+                    <p><strong>Base URL:</strong> <code>${test.results[0].url.split('/gamedata/')[0]}</code></p>
+            `;
+            
+            test.results.forEach(result => {
+                html += `
+                    <div style="margin:10px 0; padding:10px; background:#000; border-radius:4px;">
+                        <div><strong>📄 ${result.file}</strong></div>
+                        <div style="margin:5px 0;">
+                            <span class="status ${result.success ? 'success' : 'error'}">
+                                ${result.success ? '✓ Chargé' : '✗ Échec'}
+                            </span>
+                            ${result.success ? `<span style="margin-left:10px;">Taille: ${result.size}</span>` : ''}
+                        </div>
+                        <div style="font-family:monospace; font-size:11px; color:#888; overflow-wrap:break-word;">
+                            ${result.url}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // Test automatique au chargement
+        window.addEventListener('load', () => {
+            setTimeout(testAllSources, 500);
+        });
+    </script>
+</body>
+</html>

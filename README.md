@@ -14,3 +14,11 @@
 [Sponsor me on Github](https://github.com/sponsors/NeverDecaf)
 or
 [Buy me some pulls](https://ko-fi.com/NeverDecaf)
+
+EDIT BATORA : 
+Launch the site in localhost : 
+```bash
+npm install -g http-server
+
+http-server -p 8000
+```

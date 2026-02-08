@@ -1,0 +1,49 @@
+================================================================================
+                    TESTS DES SOURCES DE DONNEES
+================================================================================
+
+Pages de test disponibles :
+
+  1. Page de diagnostic complete :
+     http://localhost:8000/test-local-data.html
+      
+  2. Mode Story (production) :
+     http://localhost:8000/story/
+      
+  3. Page d'accueil :
+     http://localhost:8000/
+
+================================================================================
+                    VERIFICATIONS A FAIRE
+================================================================================
+
+1. Ouvrez la console developpeur (F12 ou Cmd+Option+I)
+
+2. Allez sur http://localhost:8000/story/
+
+3. Cherchez les logs dans la console :
+   - "=== STORY MODE - DATA SOURCE INFO ==="
+   - "Loading from: LOCAL" (doit dire LOCAL, pas REMOTE!)
+   - Les URLs doivent commencer par "/gamedata/..."
+
+4. Dans l'onglet Network/Reseau :
+   - Les requetes doivent aller vers "localhost:8000"
+   - PAS vers "raw.githubusercontent.com"
+
+================================================================================
+                    RESULTATS ATTENDUS
+================================================================================
+
+Si les donnees locales sont utilisees :
+  ✓ DATA_BASE URL: /gamedata/en_US
+  ✓ Loading from: LOCAL
+  ✓ Toutes les requetes vers localhost:8000/gamedata/...
+  ✓ Chargement RAPIDE (pas de reseau externe)
+
+Si les donnees distantes sont utilisees (PROBLEME) :
+  ✗ DATA_BASE URL: https://raw.githubusercontent.com/...
+  ✗ Loading from: REMOTE (GitHub)
+  ✗ Requetes vers raw.githubusercontent.com
+  ✗ Chargement LENT (dependre du reseau)
+
+================================================================================
